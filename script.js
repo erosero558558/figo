@@ -201,17 +201,21 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
     }
 }
 
-function useLocalResponse(message) {
+function getLocalResponse(message) {
     var lower = message.toLowerCase();
     
     for (var key in localKnowledge) {
         if (lower.includes(key)) {
-            addBotMessage(localKnowledge[key] + '<br><br><small style="opacity:0.6">(Modo offline)</small>');
-            return;
+            return localKnowledge[key] + '<br><br><small style=opacity:0.6>(Modo offline)</small>';
         }
     }
     
-    addBotMessage('Para más información:<br>📱 WhatsApp: +593 98 245 3672<br>📞 Tel: +593 98 245 3672');
+    return 'Para más información:<br>📱 WhatsApp: +593 98 245 3672<br>📞 Tel: +593 98 245 3672';
+}
+
+function useLocalResponse(message) {
+    var response = getLocalResponse(message);
+    addBotMessage(response);
 }
 
 // ===== INICIALIZACIÓN =====
