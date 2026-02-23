@@ -6,59 +6,8 @@
 
 header('Content-Type: text/html; charset=utf-8');
 
-$tests = [];
-
-// Test 1: PHP funciona
-$tests['PHP'] = [
-    'status' => true,
-    'message' => 'PHP ' . phpversion() . ' funcionando'
-];
-
-// Test 2: cURL instalado
-$tests['cURL'] = [
-    'status' => function_exists('curl_init'),
-    'message' => function_exists('curl_init') ? 'cURL instalado' : 'cURL NO instalado - Necesario para Kimi API'
-];
-
-// Test 3: cURL puede salir a internet
-if (function_exists('curl_init')) {
-    $ch = curl_init('https://api.moonshot.cn/v1/models');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $error = curl_error($ch);
-    curl_close($ch);
-    
-    if ($httpCode == 401) {
-        $tests['Conexión Externa'] = [
-            'status' => true,
-            'message' => 'Puede conectar a Kimi API (401 = normal sin API key)'
-        ];
-    } elseif ($error) {
-        $tests['Conexión Externa'] = [
-            'status' => false,
-            'message' => 'No puede salir a internet: ' . $error
-        ];
-    } else {
-        $tests['Conexión Externa'] = [
-            'status' => false,
-            'message' => 'Código HTTP: ' . $httpCode
-        ];
-    }
-} else {
-    $tests['Conexión Externa'] = [
-        'status' => false,
-        'message' => 'No se puede probar sin cURL'
-    ];
-}
-
-// Test 4: Escritura en disco
-$tests['Escritura'] = [
-    'status' => is_writable(__DIR__),
-    'message' => is_writable(__DIR__) ? 'Puede escribir en directorio' : 'NO puede escribir - Revisar permisos'
-];
+require_once 'check_env.php';
+$tests = run_env_tests();
 
 // Mostrar resultados
 ?>
@@ -80,7 +29,7 @@ $tests['Escritura'] = [
 </head>
 <body>
     <h1>🩺 Test de Configuración - Piel en Armonía</h1>
-    
+
     <?php foreach ($tests as $name => $test): ?>
         <div class="test <?= $test['status'] ? 'ok' : 'error' ?>">
             <strong><?= htmlspecialchars($name) ?>:</strong>
@@ -88,14 +37,14 @@ $tests['Escritura'] = [
             <?= htmlspecialchars($test['message']) ?>
         </div>
     <?php endforeach; ?>
-    
+
     <h2>Próximos pasos:</h2>
     <ol>
         <li>Si todo está ✅, prueba el chatbot en <a href="index.html">index.html</a></li>
         <li>Si cURL está ❌, instálalo: <code>sudo apt install php-curl</code></li>
         <li>Si Conexión Externa está ❌, revisa el firewall</li>
     </ol>
-    
+
     <p><small>IP del servidor: <?= $_SERVER['SERVER_ADDR'] ?></small></p>
 </body>
 </html>
