@@ -1,0 +1,25 @@
+[Mon Feb 23 05:20:17 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Mon Feb 23 05:20:58 2026] [::1]:36894 Accepted
+[Mon Feb 23 05:20:58 2026] [::1]:36894 [200]: GET /admin.html
+[Mon Feb 23 05:20:58 2026] [::1]:36894 Closing
+[Mon Feb 23 05:20:58 2026] [::1]:36908 Accepted
+[Mon Feb 23 05:20:58 2026] [::1]:36910 Accepted
+[Mon Feb 23 05:20:58 2026] [::1]:36908 [200]: GET /styles.css
+[Mon Feb 23 05:20:58 2026] [::1]:36910 [200]: GET /admin.css
+[Mon Feb 23 05:20:58 2026] [::1]:36908 Closing
+[Mon Feb 23 05:20:58 2026] [::1]:36910 Closing
+[Mon Feb 23 05:20:58 2026] [::1]:36920 Accepted
+[Mon Feb 23 05:20:58 2026] [::1]:36920 [200]: GET /admin.js
+[Mon Feb 23 05:20:58 2026] [::1]:36920 Closing
+[Mon Feb 23 05:20:59 2026] [::1]:36934 Accepted
+[Mon Feb 23 05:20:59 2026] [::1]:36934 [200]: GET /admin.html
+[Mon Feb 23 05:20:59 2026] [::1]:36934 Closing
+[Mon Feb 23 05:21:00 2026] [::1]:36946 Accepted
+[Mon Feb 23 05:21:00 2026] [::1]:36954 Accepted
+[Mon Feb 23 05:21:00 2026] [::1]:36962 Accepted
+[Mon Feb 23 05:21:00 2026] [::1]:36946 [200]: GET /styles.css
+[Mon Feb 23 05:21:00 2026] [::1]:36946 Closing
+[Mon Feb 23 05:21:00 2026] [::1]:36954 [200]: GET /admin.css
+[Mon Feb 23 05:21:00 2026] [::1]:36954 Closing
+[Mon Feb 23 05:21:00 2026] [::1]:36962 [200]: GET /admin.js
+[Mon Feb 23 05:21:00 2026] [::1]:36962 Closing
