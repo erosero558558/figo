@@ -54,9 +54,8 @@ if (!$data || !isset($data['messages']) || !is_array($data['messages'])) {
     exit();
 }
 
-// API Key de Kimi (puedes hardcodearla aquí o enviarla desde el frontend)
-// NOTA: En producción, es más seguro guardarla aquí que en el frontend
-$apiKey = isset($data['api_key']) ? $data['api_key'] : '';
+// API Key de Kimi
+$apiKey = 'sk-kimi-lMIpVZxWGocfNOqaKO68Ws54Gi2lBuiFHkyBRA7VlCDWVeW0PWUAup1fUucHjHLZ';
 
 if (empty($apiKey)) {
     http_response_code(401);
