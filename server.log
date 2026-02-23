@@ -1,0 +1,13 @@
+[Mon Feb 23 05:08:59 2026] PHP 8.3.6 Development Server (http://localhost:8080) started
+[Mon Feb 23 05:10:07 2026] [::1]:59240 Accepted
+[Mon Feb 23 05:10:07 2026] [::1]:59240 [200]: GET /index.html
+[Mon Feb 23 05:10:07 2026] [::1]:59240 Closing
+[Mon Feb 23 05:10:07 2026] [::1]:59244 Accepted
+[Mon Feb 23 05:10:07 2026] [::1]:59254 Accepted
+[Mon Feb 23 05:10:07 2026] [::1]:59244 [200]: GET /styles.css
+[Mon Feb 23 05:10:07 2026] [::1]:59254 [200]: GET /script.js
+[Mon Feb 23 05:10:07 2026] [::1]:59244 Closing
+[Mon Feb 23 05:10:07 2026] [::1]:59254 Closing
+[Mon Feb 23 05:10:09 2026] [::1]:59258 Accepted
+[Mon Feb 23 05:10:10 2026] [::1]:59258 [401]: POST /proxy.php
+[Mon Feb 23 05:10:10 2026] [::1]:59258 Closing

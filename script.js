@@ -22,6 +22,10 @@ const localKnowledge = {
     'doctor': '👨‍⚕️ <strong>Especialistas:</strong><br>Dr. Javier Rosero<br>Dra. Carolina Narváez'
 };
 
+// Optimización: Regex precompilada para búsqueda rápida
+const localKnowledgeKeys = Object.keys(localKnowledge);
+const localKnowledgeRegex = new RegExp(localKnowledgeKeys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
+
 var chatbotOpen = false;
 var conversationHistory = [];
 
@@ -30,7 +34,7 @@ var conversationHistory = [];
 function toggleChatbot() {
     var container = document.getElementById('chatbotContainer');
     chatbotOpen = !chatbotOpen;
-    
+
     if (chatbotOpen) {
         container.classList.add('active');
         document.getElementById('chatNotification').style.display = 'none';
@@ -54,12 +58,12 @@ function handleChatKeypress(e) {
 function sendChatMessage() {
     var input = document.getElementById('chatInput');
     var message = input.value.trim();
-    
+
     if (!message) return;
-    
+
     addUserMessage(message);
     input.value = '';
-    
+
     // Primero intentar con Kimi AI, si falla usar local
     callKimiAPI(message);
 }
@@ -72,7 +76,7 @@ function sendQuickMessage(type) {
         'location': '¿Dónde están ubicados?',
         'human': 'Hablar con un humano'
     };
-    
+
     var msg = messages[type] || type;
     addUserMessage(msg);
     callKimiAPI(msg);
@@ -85,7 +89,7 @@ function addUserMessage(text) {
     div.innerHTML = '<div class="message-content"><p>' + escapeHtml(text) + '</p></div>';
     container.appendChild(div);
     scrollBottom();
-    
+
     conversationHistory.push({role: 'user', content: text});
 }
 
@@ -128,9 +132,9 @@ function escapeHtml(text) {
 
 async function callKimiAPI(message) {
     showTyping();
-    
+
     console.log('🤖 Enviando a Kimi API...');
-    
+
     const systemPrompt = `Eres el Dr. Virtual de Piel en Armonía, clínica dermatológica en Quito, Ecuador.
 
 INFO CLÍNICA:
@@ -168,20 +172,20 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
                 temperature: 0.7
             })
         });
-        
+
         console.log('📡 Status:', response.status);
-        
+
         if (!response.ok) {
             const errorText = await response.text();
             console.log('❌ Error:', errorText);
             throw new Error('HTTP ' + response.status);
         }
-        
+
         const data = await response.json();
         console.log('✅ Respuesta:', data);
-        
+
         hideTyping();
-        
+
         if (data.choices && data.choices[0] && data.choices[0].message) {
             const aiResponse = data.choices[0].message.content;
             const formattedResponse = aiResponse.replace(/\n/g, '<br>');
@@ -193,7 +197,7 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
         } else {
             useLocalResponse(message);
         }
-        
+
     } catch (error) {
         console.error('❌ Error:', error);
         hideTyping();
@@ -202,15 +206,16 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
 }
 
 function useLocalResponse(message) {
-    var lower = message.toLowerCase();
-    
-    for (var key in localKnowledge) {
-        if (lower.includes(key)) {
+    const match = message.match(localKnowledgeRegex);
+
+    if (match) {
+        const key = match[0].toLowerCase();
+        if (localKnowledge[key]) {
             addBotMessage(localKnowledge[key] + '<br><br><small style="opacity:0.6">(Modo offline)</small>');
             return;
         }
     }
-    
+
     addBotMessage('Para más información:<br>📱 WhatsApp: +593 98 245 3672<br>📞 Tel: +593 98 245 3672');
 }
 
