@@ -22,15 +22,15 @@ const localKnowledge = {
     'doctor': '👨‍⚕️ <strong>Especialistas:</strong><br>Dr. Javier Rosero<br>Dra. Carolina Narváez'
 };
 
-var chatbotOpen = false;
-var conversationHistory = [];
+let chatbotOpen = false;
+const conversationHistory = [];
 
 // ===== CHATBOT FUNCIONES =====
 
 function toggleChatbot() {
-    var container = document.getElementById('chatbotContainer');
+    const container = document.getElementById('chatbotContainer');
     chatbotOpen = !chatbotOpen;
-    
+
     if (chatbotOpen) {
         container.classList.add('active');
         document.getElementById('chatNotification').style.display = 'none';
@@ -52,46 +52,46 @@ function handleChatKeypress(e) {
 }
 
 function sendChatMessage() {
-    var input = document.getElementById('chatInput');
-    var message = input.value.trim();
-    
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+
     if (!message) return;
-    
+
     addUserMessage(message);
     input.value = '';
-    
+
     // Primero intentar con Kimi AI, si falla usar local
     callKimiAPI(message);
 }
 
 function sendQuickMessage(type) {
-    var messages = {
+    const messages = {
         'services': '¿Qué servicios ofrecen?',
         'appointment': 'Quiero agendar una cita',
         'prices': '¿Cuáles son los precios?',
         'location': '¿Dónde están ubicados?',
         'human': 'Hablar con un humano'
     };
-    
-    var msg = messages[type] || type;
+
+    const msg = messages[type] || type;
     addUserMessage(msg);
     callKimiAPI(msg);
 }
 
 function addUserMessage(text) {
-    var container = document.getElementById('chatMessages');
-    var div = document.createElement('div');
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
     div.className = 'chat-message user';
     div.innerHTML = '<div class="message-content"><p>' + escapeHtml(text) + '</p></div>';
     container.appendChild(div);
     scrollBottom();
-    
+
     conversationHistory.push({role: 'user', content: text});
 }
 
 function addBotMessage(html) {
-    var container = document.getElementById('chatMessages');
-    var div = document.createElement('div');
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
     div.className = 'chat-message bot';
     div.innerHTML = '<div class="message-avatar"><i class="fas fa-user-md"></i></div><div class="message-content"><p>' + html + '</p></div>';
     container.appendChild(div);
@@ -99,8 +99,8 @@ function addBotMessage(html) {
 }
 
 function showTyping() {
-    var container = document.getElementById('chatMessages');
-    var div = document.createElement('div');
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
     div.id = 'typing-indicator';
     div.className = 'chat-message bot';
     div.innerHTML = '<div class="message-avatar"><i class="fas fa-user-md"></i></div><div class="message-content"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
@@ -109,17 +109,17 @@ function showTyping() {
 }
 
 function hideTyping() {
-    var el = document.getElementById('typing-indicator');
+    const el = document.getElementById('typing-indicator');
     if (el) el.remove();
 }
 
 function scrollBottom() {
-    var container = document.getElementById('chatMessages');
+    const container = document.getElementById('chatMessages');
     container.scrollTop = container.scrollHeight;
 }
 
 function escapeHtml(text) {
-    var div = document.createElement('div');
+    const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
 }
@@ -128,9 +128,9 @@ function escapeHtml(text) {
 
 async function callKimiAPI(message) {
     showTyping();
-    
+
     console.log('🤖 Enviando a Kimi API...');
-    
+
     const systemPrompt = `Eres el Dr. Virtual de Piel en Armonía, clínica dermatológica en Quito, Ecuador.
 
 INFO CLÍNICA:
@@ -150,7 +150,7 @@ PRECIOS:
 Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (br, strong).`;
 
     // Preparar mensajes
-    var messages = [{role: 'system', content: systemPrompt}];
+    const messages = [{role: 'system', content: systemPrompt}];
     conversationHistory.slice(-6).forEach(msg => messages.push(msg));
     messages.push({role: 'user', content: message});
 
@@ -168,20 +168,20 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
                 temperature: 0.7
             })
         });
-        
+
         console.log('📡 Status:', response.status);
-        
+
         if (!response.ok) {
             const errorText = await response.text();
             console.log('❌ Error:', errorText);
             throw new Error('HTTP ' + response.status);
         }
-        
+
         const data = await response.json();
         console.log('✅ Respuesta:', data);
-        
+
         hideTyping();
-        
+
         if (data.choices && data.choices[0] && data.choices[0].message) {
             const aiResponse = data.choices[0].message.content;
             const formattedResponse = aiResponse.replace(/\n/g, '<br>');
@@ -193,7 +193,7 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
         } else {
             useLocalResponse(message);
         }
-        
+
     } catch (error) {
         console.error('❌ Error:', error);
         hideTyping();
@@ -202,15 +202,15 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
 }
 
 function useLocalResponse(message) {
-    var lower = message.toLowerCase();
-    
-    for (var key in localKnowledge) {
+    const lower = message.toLowerCase();
+
+    for (const key in localKnowledge) {
         if (lower.includes(key)) {
             addBotMessage(localKnowledge[key] + '<br><br><small style="opacity:0.6">(Modo offline)</small>');
             return;
         }
     }
-    
+
     addBotMessage('Para más información:<br>📱 WhatsApp: +593 98 245 3672<br>📞 Tel: +593 98 245 3672');
 }
 
