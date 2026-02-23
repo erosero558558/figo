@@ -1,30 +1,48 @@
 <?php
 /**
  * PROXY PARA KIMI API (Moonshot AI)
- * 
- * Este archivo actúa como intermediario entre el frontend y la API de Kimi,
- * solucionando problemas de CORS.
- * 
- * Coloca este archivo en tu servidor web (requiere PHP 7.4+)
+ *
+ * Este archivo actúa como intermediario entre el frontend y la API de Kimi (Moonshot AI).
+ *
+ * PROPÓSITO:
+ * 1. Resolver problemas de CORS (Cross-Origin Resource Sharing): El navegador puede bloquear
+ *    peticiones directas a la API de Moonshot desde el frontend.
+ * 2. Ocultar la API Key (Opcional): Actualmente el script acepta la API Key desde el frontend
+ *    para flexibilidad, pero se recomienda hardcodearla aquí en producción para mayor seguridad.
+ *
+ * REQUISITOS:
+ * - PHP 7.4 o superior
+ * - Extensión PHP cURL habilitada
+ * - Extensión PHP JSON habilitada
  */
 
-// Habilitar reporte de errores para debug (quitar en producción)
+// Habilitar reporte de errores para debug (IMPORTANTE: Desactivar en producción para no exponer rutas)
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Configuración de CORS - Permitir acceso desde cualquier origen (en producción, especifica tu dominio)
+// ==========================================
+// CONFIGURACIÓN DE CORS
+// ==========================================
+// Permitir peticiones desde cualquier origen ( * ).
+// En producción, cambiar '*' por el dominio específico (ej: https://pielenarmonia.xyz)
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
-// Manejar peticiones OPTIONS (preflight CORS)
+// ==========================================
+// MANEJO DE PREFLIGHT (OPTIONS)
+// ==========================================
+// Los navegadores envían una petición OPTIONS antes de un POST para verificar permisos CORS.
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Endpoint de test
+// ==========================================
+// ENDPOINT DE VERIFICACIÓN (GET)
+// ==========================================
+// Útil para verificar si el servidor PHP y cURL están funcionando correctamente.
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode([
         'status' => 'ok',
@@ -36,26 +54,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit();
 }
 
-// Solo aceptar POST para la API
+// Solo aceptar POST para las peticiones a la API
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Método no permitido. Usa POST para la API o GET para test.']);
     exit();
 }
 
-// Leer el cuerpo de la petición
+// ==========================================
+// PROCESAMIENTO DE LA PETICIÓN
+// ==========================================
+
+// Leer el cuerpo JSON de la petición entrante
 $input = file_get_contents('php://input');
 $data = json_decode($input, true);
 
-// Validar datos recibidos
+// Validar estructura básica
 if (!$data || !isset($data['messages']) || !is_array($data['messages'])) {
     http_response_code(400);
-    echo json_encode(['error' => 'Datos inválidos. Se requiere "messages".']);
+    echo json_encode(['error' => 'Datos inválidos. Se requiere el array "messages".']);
     exit();
 }
 
-// API Key de Kimi (puedes hardcodearla aquí o enviarla desde el frontend)
-// NOTA: En producción, es más seguro guardarla aquí que en el frontend
+// API Key de Kimi
+// Actualmente se recibe desde el frontend, pero se puede definir aquí para mayor seguridad.
+// $apiKey = 'sk-TU_API_KEY_AQUI';
 $apiKey = isset($data['api_key']) ? $data['api_key'] : '';
 
 if (empty($apiKey)) {
@@ -64,9 +87,10 @@ if (empty($apiKey)) {
     exit();
 }
 
-// Configuración de la petición a Kimi
+// URL del endpoint de Chat Completions de Kimi / Moonshot
 $kimiUrl = 'https://api.moonshot.cn/v1/chat/completions';
 
+// Construir el payload para la API externa
 $payload = [
     'model' => isset($data['model']) ? $data['model'] : 'moonshot-v1-8k',
     'messages' => $data['messages'],
@@ -74,30 +98,36 @@ $payload = [
     'temperature' => isset($data['temperature']) ? floatval($data['temperature']) : 0.7
 ];
 
-// Inicializar cURL
+// ==========================================
+// PETICIÓN cURL
+// ==========================================
 $ch = curl_init($kimiUrl);
 
 curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_RETURNTRANSFER => true, // Devolver respuesta como string
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => json_encode($payload),
     CURLOPT_HTTPHEADER => [
         'Content-Type: application/json',
         'Authorization: Bearer ' . $apiKey
     ],
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_SSL_VERIFYPEER => true,
+    CURLOPT_TIMEOUT => 30, // Timeout en segundos
+    CURLOPT_SSL_VERIFYPEER => true, // Verificar certificado SSL (seguridad)
     CURLOPT_FOLLOWLOCATION => true
 ]);
 
-// Ejecutar petición
+// Ejecutar la petición
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $error = curl_error($ch);
 
 curl_close($ch);
 
-// Manejar errores de cURL
+// ==========================================
+// RESPUESTA AL CLIENTE
+// ==========================================
+
+// Si hubo error de conexión (timeout, DNS, etc.)
 if ($error) {
     http_response_code(500);
     echo json_encode([
@@ -107,6 +137,6 @@ if ($error) {
     exit();
 }
 
-// Devolver respuesta de Kimi al cliente
+// Devolver la respuesta exacta de la API (incluyendo su código HTTP)
 http_response_code($httpCode);
 echo $response;
