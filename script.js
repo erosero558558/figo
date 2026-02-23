@@ -61,7 +61,7 @@ function sendChatMessage() {
     input.value = '';
     
     // Primero intentar con Kimi AI, si falla usar local
-    callKimiAPI(message);
+    callKimiAPI(message).catch(console.error);
 }
 
 function sendQuickMessage(type) {
@@ -75,7 +75,7 @@ function sendQuickMessage(type) {
     
     var msg = messages[type] || type;
     addUserMessage(msg);
-    callKimiAPI(msg);
+    callKimiAPI(msg).catch(console.error);
 }
 
 function addUserMessage(text) {
