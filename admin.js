@@ -36,16 +36,24 @@ function showToast(message, type = 'info', title = '') {
             <div class="toast-title">${titles[type]}</div>
             <div class="toast-message">${message}</div>
         </div>
-        <button class="toast-close" onclick="this.parentElement.remove()">
+        <button class="toast-close">
             <i class="fas fa-times"></i>
         </button>
         <div class="toast-progress"></div>
     `;
     
     container.appendChild(toast);
+    let timerId;
+
+    // Handle close button click
+    const closeBtn = toast.querySelector('.toast-close');
+    closeBtn.onclick = () => {
+        clearTimeout(timerId);
+        toast.remove();
+    };
     
     // Auto-remove after 5 seconds
-    setTimeout(() => {
+    timerId = setTimeout(() => {
         if (toast.parentElement) {
             toast.style.animation = 'slideIn 0.3s ease reverse';
             setTimeout(() => toast.remove(), 300);
@@ -686,7 +694,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
