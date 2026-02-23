@@ -118,11 +118,6 @@ function scrollBottom() {
     container.scrollTop = container.scrollHeight;
 }
 
-function escapeHtml(text) {
-    var div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
 
 // ===== LLAMADA A KIMI API =====
 
