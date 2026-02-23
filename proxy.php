@@ -86,7 +86,10 @@ curl_setopt_array($ch, [
         'Authorization: Bearer ' . $apiKey
     ],
     CURLOPT_TIMEOUT => 30,
-    CURLOPT_SSL_VERIFYPEER => true,
+    // ADVERTENCIA: Verificación SSL deshabilitada por solicitud.
+    // En producción, esto debe estar habilitado (true/2) para seguridad.
+    CURLOPT_SSL_VERIFYPEER => false,
+    CURLOPT_SSL_VERIFYHOST => 0,
     CURLOPT_FOLLOWLOCATION => true
 ]);
 
