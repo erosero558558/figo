@@ -9,6 +9,19 @@
 const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
 
 // ========================================
+// HELPER FUNCTIONS
+// ========================================
+function escapeHtml(text) {
+    if (!text) return text;
+    return text.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// ========================================
 // TOAST NOTIFICATIONS
 // ========================================
 function showToast(message, type = 'info', title = '') {
@@ -276,22 +289,22 @@ function renderAppointments(appointments) {
     tbody.innerHTML = appointments.map(a => `
         <tr>
             <td>
-                <strong>${a.name}</strong><br>
-                <small>${a.email}</small>
+                <strong>${escapeHtml(a.name)}</strong><br>
+                <small>${escapeHtml(a.email)}</small>
             </td>
-            <td>${getServiceName(a.service)}</td>
-            <td>${getDoctorName(a.doctor)}</td>
-            <td>${formatDate(a.date)}</td>
-            <td>${a.time}</td>
-            <td>${a.price}</td>
+            <td>${escapeHtml(getServiceName(a.service))}</td>
+            <td>${escapeHtml(getDoctorName(a.doctor))}</td>
+            <td>${escapeHtml(formatDate(a.date))}</td>
+            <td>${escapeHtml(a.time)}</td>
+            <td>${escapeHtml(a.price)}</td>
             <td>
-                <span class="status-badge status-${a.status || 'confirmed'}">
-                    ${getStatusText(a.status || 'confirmed')}
+                <span class="status-badge status-${escapeHtml(a.status || 'confirmed')}">
+                    ${escapeHtml(getStatusText(a.status || 'confirmed'))}
                 </span>
             </td>
             <td>
                 <div class="table-actions">
-                    <a href="tel:${a.phone}" class="btn-icon" title="Llamar">
+                    <a href="tel:${escapeHtml(a.phone)}" class="btn-icon" title="Llamar">
                         <i class="fas fa-phone"></i>
                     </a>
                     <a href="https://wa.me/${a.phone.replace(/\D/g, '')}" target="_blank" class="btn-icon" title="WhatsApp">
@@ -409,23 +422,23 @@ function renderCallbacks(callbacks) {
     }
     
     grid.innerHTML = callbacks.map(c => `
-        <div class="callback-card ${c.status}">
+        <div class="callback-card ${escapeHtml(c.status)}">
             <div class="callback-header">
-                <span class="callback-phone">${c.telefono}</span>
-                <span class="status-badge status-${c.status}">
+                <span class="callback-phone">${escapeHtml(c.telefono)}</span>
+                <span class="status-badge status-${escapeHtml(c.status)}">
                     ${c.status === 'pendiente' ? 'Pendiente' : 'Contactado'}
                 </span>
             </div>
             <span class="callback-preference">
                 <i class="fas fa-clock"></i>
-                ${getPreferenceText(c.preferencia)}
+                ${escapeHtml(getPreferenceText(c.preferencia))}
             </span>
             <p class="callback-time">
                 <i class="fas fa-calendar"></i>
                 ${new Date(c.fecha).toLocaleString('es-EC')}
             </p>
             <div class="callback-actions">
-                <a href="tel:${c.telefono}" class="btn btn-phone btn-sm">
+                <a href="tel:${escapeHtml(c.telefono)}" class="btn btn-phone btn-sm">
                     <i class="fas fa-phone"></i>
                     Llamar
                 </a>
@@ -505,9 +518,9 @@ function loadReviews() {
     grid.innerHTML = reviews.map(r => `
         <div class="review-card-admin">
             <div class="review-header">
-                <div class="review-avatar">${r.name.split(' ').map(n => n[0]).join('').toUpperCase()}</div>
+                <div class="review-avatar">${escapeHtml(r.name.split(' ').map(n => n[0] || '').join('').toUpperCase())}</div>
                 <div>
-                    <div style="font-weight: 600;">${r.name}</div>
+                    <div style="font-weight: 600;">${escapeHtml(r.name)}</div>
                     <div class="review-stars" style="color: #ffb800; font-size: 0.8rem;">
                         ${Array(5).fill(0).map((_, i) => 
                             `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`
@@ -516,8 +529,8 @@ function loadReviews() {
                 </div>
                 ${r.verified ? '<i class="fas fa-check-circle verified" style="color: var(--color-phone); margin-left: auto;"></i>' : ''}
             </div>
-            <p class="review-text">${r.text}</p>
-            <span class="review-date-admin">${new Date(r.date).toLocaleDateString('es-EC')}</span>
+            <p class="review-text">${escapeHtml(r.text)}</p>
+            <span class="review-date-admin">${escapeHtml(new Date(r.date).toLocaleDateString('es-EC'))}</span>
         </div>
     `).join('');
 }
@@ -686,7 +699,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
