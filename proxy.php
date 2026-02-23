@@ -26,11 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 // Endpoint de test
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    require_once 'check_env.php';
+    $tests = run_env_tests();
+
     echo json_encode([
         'status' => 'ok',
         'message' => 'Proxy funcionando correctamente',
-        'php_version' => phpversion(),
-        'curl_enabled' => function_exists('curl_init'),
+        'tests' => $tests,
         'timestamp' => date('Y-m-d H:i:s')
     ]);
     exit();
