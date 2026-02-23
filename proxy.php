@@ -44,7 +44,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Leer el cuerpo de la petición
-$input = file_get_contents('php://input');
+// Limitar el tamaño de la entrada para evitar sobrecarga de memoria
+define('MAX_INPUT_SIZE', 1024 * 1024); // 1MB
+
+// Leer solo hasta el límite
+$input = file_get_contents('php://input', false, null, 0, MAX_INPUT_SIZE);
 $data = json_decode($input, true);
 
 // Validar datos recibidos
