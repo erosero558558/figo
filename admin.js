@@ -4,32 +4,27 @@
  */
 
 // ========================================
-// CONFIGURACIÓN
-// ========================================
-const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
-
-// ========================================
 // TOAST NOTIFICATIONS
 // ========================================
 function showToast(message, type = 'info', title = '') {
     const container = document.getElementById('toastContainer');
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    
+
     const icons = {
         success: 'fa-check-circle',
         error: 'fa-times-circle',
         warning: 'fa-exclamation-circle',
         info: 'fa-info-circle'
     };
-    
+
     const titles = {
         success: title || 'Éxito',
         error: title || 'Error',
         warning: title || 'Advertencia',
         info: title || 'Información'
     };
-    
+
     toast.innerHTML = `
         <i class="fas ${icons[type]} toast-icon"></i>
         <div class="toast-content">
@@ -41,9 +36,9 @@ function showToast(message, type = 'info', title = '') {
         </button>
         <div class="toast-progress"></div>
     `;
-    
+
     container.appendChild(toast);
-    
+
     // Auto-remove after 5 seconds
     setTimeout(() => {
         if (toast.parentElement) {
@@ -92,17 +87,29 @@ document.addEventListener('DOMContentLoaded', function() {
         loginForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const password = document.getElementById('adminPassword').value;
-            
-            if (password === ADMIN_PASSWORD) {
-                sessionStorage.setItem('adminLoggedIn', 'true');
-                showToast('Bienvenido al panel de administración', 'success');
-                showDashboard();
-            } else {
-                showToast('Contraseña incorrecta', 'error');
-            }
+
+            fetch('login.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    sessionStorage.setItem('adminLoggedIn', 'true');
+                    showToast('Bienvenido al panel de administración', 'success');
+                    showDashboard();
+                } else {
+                    showToast('Contraseña incorrecta', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error de conexión', 'error');
+            });
         });
     }
-    
+
     checkAuth();
 });
 
@@ -111,20 +118,20 @@ document.addEventListener('DOMContentLoaded', function() {
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
     const navItems = document.querySelectorAll('.nav-item');
-    
+
     navItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
             const section = this.dataset.section;
-            
+
             // Update active nav
             navItems.forEach(nav => nav.classList.remove('active'));
             this.classList.add('active');
-            
+
             // Show section
             document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
             document.getElementById(section).classList.add('active');
-            
+
             // Update title
             const titles = {
                 dashboard: 'Dashboard',
@@ -134,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 availability: 'Disponibilidad'
             };
             document.getElementById('pageTitle').textContent = titles[section];
-            
+
             // Load section data
             if (section === 'appointments') loadAppointments();
             if (section === 'callbacks') loadCallbacks();
@@ -157,31 +164,31 @@ function loadDashboardData() {
     const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
     const callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
     const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
-    
+
     // Total appointments
     document.getElementById('totalAppointments').textContent = appointments.length;
-    
+
     // Today's appointments
     const today = new Date().toISOString().split('T')[0];
     const todayAppointments = appointments.filter(a => a.date === today && a.status !== 'cancelled');
     document.getElementById('todayAppointments').textContent = todayAppointments.length;
-    
+
     // Pending callbacks
     const pendingCallbacks = callbacks.filter(c => c.status === 'pendiente');
     document.getElementById('pendingCallbacks').textContent = pendingCallbacks.length;
-    
+
     // Average rating
     let avgRating = 0;
     if (reviews.length > 0) {
         avgRating = (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
     }
     document.getElementById('avgRating').textContent = avgRating;
-    
+
     // Update badges
     document.getElementById('appointmentsBadge').textContent = appointments.filter(a => a.status === 'confirmed').length;
     document.getElementById('callbacksBadge').textContent = pendingCallbacks.length;
     document.getElementById('reviewsBadge').textContent = reviews.length;
-    
+
     // Load today's appointments list
     const todayList = document.getElementById('todayAppointmentsList');
     if (todayAppointments.length === 0) {
@@ -207,7 +214,7 @@ function loadDashboardData() {
             </div>
         `).join('');
     }
-    
+
     // Load recent callbacks
     const callbacksList = document.getElementById('recentCallbacksList');
     const recentCallbacks = callbacks.slice(-5).reverse();
@@ -263,7 +270,7 @@ function loadAppointments() {
 
 function renderAppointments(appointments) {
     const tbody = document.getElementById('appointmentsTableBody');
-    
+
     if (appointments.length === 0) {
         tbody.innerHTML = `
             <tr>
@@ -272,7 +279,7 @@ function renderAppointments(appointments) {
         `;
         return;
     }
-    
+
     tbody.innerHTML = appointments.map(a => `
         <tr>
             <td>
@@ -333,11 +340,11 @@ function formatDate(dateStr) {
 function filterAppointments() {
     const filter = document.getElementById('appointmentFilter').value;
     let filtered = [...currentAppointments];
-    
+
     const today = new Date().toISOString().split('T')[0];
     const currentWeek = getWeekRange();
     const currentMonth = new Date().getMonth();
-    
+
     switch(filter) {
         case 'today':
             filtered = filtered.filter(a => a.date === today);
@@ -353,7 +360,7 @@ function filterAppointments() {
             filtered = filtered.filter(a => (a.status || 'confirmed') === filter);
             break;
     }
-    
+
     renderAppointments(filtered);
 }
 
@@ -369,7 +376,7 @@ function getWeekRange() {
 
 function searchAppointments() {
     const search = document.getElementById('searchAppointments').value.toLowerCase();
-    const filtered = currentAppointments.filter(a => 
+    const filtered = currentAppointments.filter(a =>
         a.name.toLowerCase().includes(search) ||
         a.email.toLowerCase().includes(search) ||
         a.phone.includes(search)
@@ -379,10 +386,10 @@ function searchAppointments() {
 
 function cancelAppointment(id) {
     if (!confirm('¿Estás seguro de cancelar esta cita?')) return;
-    
+
     let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
     const index = appointments.findIndex(a => a.id === id);
-    
+
     if (index !== -1) {
         appointments[index].status = 'cancelled';
         localStorage.setItem('appointments', JSON.stringify(appointments));
@@ -402,12 +409,12 @@ function loadCallbacks() {
 
 function renderCallbacks(callbacks) {
     const grid = document.getElementById('callbacksGrid');
-    
+
     if (callbacks.length === 0) {
         grid.innerHTML = '<p class="empty-message">No hay callbacks registrados</p>';
         return;
     }
-    
+
     grid.innerHTML = callbacks.map(c => `
         <div class="callback-card ${c.status}">
             <div class="callback-header">
@@ -443,18 +450,18 @@ function renderCallbacks(callbacks) {
 function filterCallbacks() {
     const filter = document.getElementById('callbackFilter').value;
     let callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
-    
+
     if (filter !== 'all') {
         callbacks = callbacks.filter(c => c.status === filter);
     }
-    
+
     renderCallbacks(callbacks);
 }
 
 function markContacted(fecha) {
     let callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
     const callback = callbacks.find(c => c.fecha === fecha);
-    
+
     if (callback) {
         callback.status = 'contactado';
         localStorage.setItem('callbacks', JSON.stringify(callbacks));
@@ -469,20 +476,20 @@ function markContacted(fecha) {
 // ========================================
 function loadReviews() {
     const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
-    
+
     // Update stats
-    const avgRating = reviews.length > 0 
+    const avgRating = reviews.length > 0
         ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
         : '0.0';
-    
+
     document.getElementById('adminAvgRating').textContent = avgRating;
     document.getElementById('totalReviewsCount').textContent = `${reviews.length} reseñas`;
-    
+
     // Update stars
     const starsContainer = document.getElementById('adminRatingStars');
     const fullStars = Math.floor(avgRating);
     const hasHalf = avgRating % 1 >= 0.5;
-    
+
     let starsHtml = '';
     for (let i = 0; i < 5; i++) {
         if (i < fullStars) {
@@ -494,14 +501,14 @@ function loadReviews() {
         }
     }
     starsContainer.innerHTML = starsHtml;
-    
+
     // Render reviews
     const grid = document.getElementById('reviewsGrid');
     if (reviews.length === 0) {
         grid.innerHTML = '<p class="empty-message">No hay reseñas registradas</p>';
         return;
     }
-    
+
     grid.innerHTML = reviews.map(r => `
         <div class="review-card-admin">
             <div class="review-header">
@@ -509,7 +516,7 @@ function loadReviews() {
                 <div>
                     <div style="font-weight: 600;">${r.name}</div>
                     <div class="review-stars" style="color: #ffb800; font-size: 0.8rem;">
-                        ${Array(5).fill(0).map((_, i) => 
+                        ${Array(5).fill(0).map((_, i) =>
                             `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`
                         ).join('')}
                     </div>
@@ -535,34 +542,34 @@ function initAvailabilityCalendar() {
 function renderAvailabilityCalendar() {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
-    
+
     // Update header
-    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
                        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     document.getElementById('calendarMonth').textContent = `${monthNames[month]} ${year}`;
-    
+
     // Get availability data
     const availability = JSON.parse(localStorage.getItem('availability') || '{}');
-    
+
     // Generate calendar
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const daysInPrevMonth = new Date(year, month, 0).getDate();
-    
+
     const calendar = document.getElementById('availabilityCalendar');
     let html = '';
-    
+
     // Day headers
     const dayHeaders = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
     dayHeaders.forEach(day => {
         html += `<div class="calendar-day-header">${day}</div>`;
     });
-    
+
     // Previous month days
     for (let i = firstDay - 1; i >= 0; i--) {
         html += `<div class="calendar-day other-month">${daysInPrevMonth - i}</div>`;
     }
-    
+
     // Current month days
     const today = new Date().toISOString().split('T')[0];
     for (let day = 1; day <= daysInMonth; day++) {
@@ -570,7 +577,7 @@ function renderAvailabilityCalendar() {
         const isToday = dateStr === today;
         const isSelected = dateStr === selectedDate;
         const hasSlots = availability[dateStr] && availability[dateStr].length > 0;
-        
+
         html += `
             <div class="calendar-day ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${hasSlots ? 'has-slots' : ''}"
                  onclick="selectDate('${dateStr}')"
@@ -579,13 +586,13 @@ function renderAvailabilityCalendar() {
             </div>
         `;
     }
-    
+
     // Next month days
     const remainingDays = 42 - (firstDay + daysInMonth);
     for (let day = 1; day <= remainingDays; day++) {
         html += `<div class="calendar-day other-month">${day}</div>`;
     }
-    
+
     calendar.innerHTML = html;
 }
 
@@ -597,7 +604,7 @@ function changeMonth(delta) {
 function selectDate(dateStr) {
     selectedDate = dateStr;
     renderAvailabilityCalendar();
-    
+
     // Update selected date display
     const date = new Date(dateStr);
     document.getElementById('selectedDate').textContent = date.toLocaleDateString('es-EC', {
@@ -606,10 +613,10 @@ function selectDate(dateStr) {
         month: 'long',
         day: 'numeric'
     });
-    
+
     // Show add slot form
     document.getElementById('addSlotForm').style.display = 'block';
-    
+
     // Load time slots
     loadTimeSlots(dateStr);
 }
@@ -617,13 +624,13 @@ function selectDate(dateStr) {
 function loadTimeSlots(dateStr) {
     const availability = JSON.parse(localStorage.getItem('availability') || '{}');
     const slots = availability[dateStr] || [];
-    
+
     const list = document.getElementById('timeSlotsList');
     if (slots.length === 0) {
         list.innerHTML = '<p class="empty-message">No hay horarios configurados</p>';
         return;
     }
-    
+
     list.innerHTML = slots.sort().map(time => `
         <div class="time-slot-item">
             <span class="time">${time}</span>
@@ -641,18 +648,18 @@ function addTimeSlot() {
         showToast('Selecciona una fecha primero', 'warning');
         return;
     }
-    
+
     const time = document.getElementById('newSlotTime').value;
     if (!time) {
         showToast('Ingresa un horario', 'warning');
         return;
     }
-    
+
     const availability = JSON.parse(localStorage.getItem('availability') || '{}');
     if (!availability[selectedDate]) {
         availability[selectedDate] = [];
     }
-    
+
     if (!availability[selectedDate].includes(time)) {
         availability[selectedDate].push(time);
         localStorage.setItem('availability', JSON.stringify(availability));
@@ -685,8 +692,8 @@ function exportData() {
         availability: JSON.parse(localStorage.getItem('availability') || '{}'),
         exportDate: new Date().toISOString()
     };
-    
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -695,7 +702,7 @@ function exportData() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    
+
     showToast('Datos exportados correctamente', 'success');
 }
 
@@ -706,7 +713,7 @@ function toggleAIMode() {
     const currentMode = localStorage.getItem('forceAI') === 'true';
     const newMode = !currentMode;
     localStorage.setItem('forceAI', newMode.toString());
-    
+
     if (newMode) {
         showToast('Modo IA real ACTIVADO. El chatbot intentará usar Kimi API.', 'info');
     } else {
@@ -719,5 +726,4 @@ function toggleAIMode() {
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🔧 Panel de Administración - Piel en Armonía');
-    console.log('📊 Contraseña: admin123');
 });
