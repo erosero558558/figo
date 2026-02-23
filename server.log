@@ -1,0 +1,85 @@
+[Mon Feb 23 05:02:22 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Mon Feb 23 05:03:14 2026] [::1]:37384 Accepted
+[Mon Feb 23 05:03:14 2026] [::1]:37384 [200]: GET /admin.html
+[Mon Feb 23 05:03:14 2026] [::1]:37384 Closing
+[Mon Feb 23 05:03:14 2026] [::1]:37390 Accepted
+[Mon Feb 23 05:03:14 2026] [::1]:37406 Accepted
+[Mon Feb 23 05:03:14 2026] [::1]:37390 [200]: GET /styles.css
+[Mon Feb 23 05:03:14 2026] [::1]:37406 [200]: GET /admin.css
+[Mon Feb 23 05:03:14 2026] [::1]:37390 Closing
+[Mon Feb 23 05:03:14 2026] [::1]:37406 Closing
+[Mon Feb 23 05:03:14 2026] [::1]:37418 Accepted
+[Mon Feb 23 05:03:14 2026] [::1]:37418 [200]: GET /admin.js
+[Mon Feb 23 05:03:14 2026] [::1]:37418 Closing
+[Mon Feb 23 05:03:16 2026] [::1]:54920 Accepted
+[Mon Feb 23 05:03:16 2026] [::1]:54920 [200]: GET /admin.html?
+[Mon Feb 23 05:03:16 2026] [::1]:54920 Closing
+[Mon Feb 23 05:03:16 2026] [::1]:54924 Accepted
+[Mon Feb 23 05:03:16 2026] [::1]:54924 [200]: GET /styles.css
+[Mon Feb 23 05:03:16 2026] [::1]:54924 Closing
+[Mon Feb 23 05:03:16 2026] [::1]:54936 Accepted
+[Mon Feb 23 05:03:16 2026] [::1]:54940 Accepted
+[Mon Feb 23 05:03:16 2026] [::1]:54936 [200]: GET /admin.css
+[Mon Feb 23 05:03:16 2026] [::1]:54940 [200]: GET /admin.js
+[Mon Feb 23 05:03:16 2026] [::1]:54936 Closing
+[Mon Feb 23 05:03:16 2026] [::1]:54940 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60522 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60522 [200]: GET /admin.html
+[Mon Feb 23 05:04:18 2026] [::1]:60522 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60528 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60530 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60544 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60528 [200]: GET /styles.css
+[Mon Feb 23 05:04:18 2026] [::1]:60530 [200]: GET /admin.css
+[Mon Feb 23 05:04:18 2026] [::1]:60544 [200]: GET /admin.js
+[Mon Feb 23 05:04:18 2026] [::1]:60528 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60530 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60544 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60546 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60546 [200]: GET /admin.html?
+[Mon Feb 23 05:04:18 2026] [::1]:60546 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60548 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60550 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60562 Accepted
+[Mon Feb 23 05:04:18 2026] [::1]:60548 [200]: GET /styles.css
+[Mon Feb 23 05:04:18 2026] [::1]:60548 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60550 [200]: GET /admin.css
+[Mon Feb 23 05:04:18 2026] [::1]:60550 Closing
+[Mon Feb 23 05:04:18 2026] [::1]:60562 [200]: GET /admin.js
+[Mon Feb 23 05:04:18 2026] [::1]:60562 Closing
+[Mon Feb 23 05:05:06 2026] [::1]:46118 Accepted
+[Mon Feb 23 05:05:06 2026] [::1]:46118 [200]: GET /admin.html
+[Mon Feb 23 05:05:06 2026] [::1]:46118 Closing
+[Mon Feb 23 05:05:06 2026] [::1]:46132 Accepted
+[Mon Feb 23 05:05:06 2026] [::1]:46140 Accepted
+[Mon Feb 23 05:05:06 2026] [::1]:46146 Accepted
+[Mon Feb 23 05:05:06 2026] [::1]:46132 [200]: GET /styles.css
+[Mon Feb 23 05:05:06 2026] [::1]:46140 [200]: GET /admin.css
+[Mon Feb 23 05:05:06 2026] [::1]:46146 [200]: GET /admin.js
+[Mon Feb 23 05:05:06 2026] [::1]:46132 Closing
+[Mon Feb 23 05:05:06 2026] [::1]:46140 Closing
+[Mon Feb 23 05:05:06 2026] [::1]:46146 Closing
+[Mon Feb 23 05:05:07 2026] [::1]:46156 Accepted
+[Mon Feb 23 05:05:07 2026] [::1]:46156 [200]: GET /admin.html?
+[Mon Feb 23 05:05:07 2026] [::1]:46156 Closing
+[Mon Feb 23 05:05:07 2026] [::1]:46160 Accepted
+[Mon Feb 23 05:05:07 2026] [::1]:46168 Accepted
+[Mon Feb 23 05:05:07 2026] [::1]:46178 Accepted
+[Mon Feb 23 05:05:07 2026] [::1]:46160 [200]: GET /styles.css
+[Mon Feb 23 05:05:07 2026] [::1]:46160 Closing
+[Mon Feb 23 05:05:07 2026] [::1]:46168 [200]: GET /admin.css
+[Mon Feb 23 05:05:07 2026] [::1]:46168 Closing
+[Mon Feb 23 05:05:07 2026] [::1]:46178 [200]: GET /admin.js
+[Mon Feb 23 05:05:07 2026] [::1]:46178 Closing
+[Mon Feb 23 05:05:33 2026] [::1]:47052 Accepted
+[Mon Feb 23 05:05:33 2026] [::1]:47052 [200]: GET /admin.html
+[Mon Feb 23 05:05:33 2026] [::1]:47052 Closing
+[Mon Feb 23 05:05:33 2026] [::1]:47064 Accepted
+[Mon Feb 23 05:05:33 2026] [::1]:47064 [200]: GET /styles.css
+[Mon Feb 23 05:05:33 2026] [::1]:47064 Closing
+[Mon Feb 23 05:05:33 2026] [::1]:47066 Accepted
+[Mon Feb 23 05:05:33 2026] [::1]:47068 Accepted
+[Mon Feb 23 05:05:33 2026] [::1]:47066 [200]: GET /admin.css
+[Mon Feb 23 05:05:33 2026] [::1]:47068 [200]: GET /admin.js
+[Mon Feb 23 05:05:33 2026] [::1]:47066 Closing
+[Mon Feb 23 05:05:33 2026] [::1]:47068 Closing
