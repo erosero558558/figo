@@ -9,6 +9,48 @@
 const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
 
 // ========================================
+// DATA MANAGEMENT
+// ========================================
+const DataManager = {
+    _cache: {},
+
+    get(key, defaultValue = "[]") {
+        if (this._cache[key] !== undefined) {
+            return this._cache[key];
+        }
+
+        const val = localStorage.getItem(key);
+        if (val === null) {
+            try {
+                this._cache[key] = JSON.parse(defaultValue);
+            } catch (e) {
+                this._cache[key] = defaultValue;
+            }
+            return this._cache[key];
+        }
+
+        try {
+            this._cache[key] = JSON.parse(val);
+        } catch (e) {
+            // If it is not JSON (like "true" or a simple string), store as is
+            this._cache[key] = val;
+        }
+        return this._cache[key];
+    },
+
+    set(key, value) {
+        this._cache[key] = value;
+        const stringVal = typeof value === "string" ? value : JSON.stringify(value);
+        localStorage.setItem(key, stringVal);
+    },
+
+    clearCache() {
+        this._cache = {};
+    }
+};
+
+
+// ========================================
 // TOAST NOTIFICATIONS
 // ========================================
 function showToast(message, type = 'info', title = '') {
@@ -154,9 +196,9 @@ function updateDate() {
 }
 
 function loadDashboardData() {
-    const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
-    const callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
-    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const appointments = DataManager.get('appointments', '[]');
+    const callbacks = DataManager.get('callbacks', '[]');
+    const reviews = DataManager.get('reviews', '[]');
     
     // Total appointments
     document.getElementById('totalAppointments').textContent = appointments.length;
@@ -257,7 +299,7 @@ function getPreferenceText(pref) {
 let currentAppointments = [];
 
 function loadAppointments() {
-    currentAppointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+    currentAppointments = DataManager.get('appointments', '[]');
     renderAppointments(currentAppointments);
 }
 
@@ -380,12 +422,12 @@ function searchAppointments() {
 function cancelAppointment(id) {
     if (!confirm('¿Estás seguro de cancelar esta cita?')) return;
     
-    let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+    let appointments = DataManager.get('appointments', '[]');
     const index = appointments.findIndex(a => a.id === id);
     
     if (index !== -1) {
         appointments[index].status = 'cancelled';
-        localStorage.setItem('appointments', JSON.stringify(appointments));
+        DataManager.set('appointments', appointments);
         showToast('Cita cancelada correctamente', 'success');
         loadAppointments();
         loadDashboardData();
@@ -396,7 +438,7 @@ function cancelAppointment(id) {
 // CALLBACKS
 // ========================================
 function loadCallbacks() {
-    const callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
+    const callbacks = DataManager.get('callbacks', '[]');
     renderCallbacks(callbacks);
 }
 
@@ -442,7 +484,7 @@ function renderCallbacks(callbacks) {
 
 function filterCallbacks() {
     const filter = document.getElementById('callbackFilter').value;
-    let callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
+    let callbacks = DataManager.get('callbacks', '[]');
     
     if (filter !== 'all') {
         callbacks = callbacks.filter(c => c.status === filter);
@@ -452,12 +494,12 @@ function filterCallbacks() {
 }
 
 function markContacted(fecha) {
-    let callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
+    let callbacks = DataManager.get('callbacks', '[]');
     const callback = callbacks.find(c => c.fecha === fecha);
     
     if (callback) {
         callback.status = 'contactado';
-        localStorage.setItem('callbacks', JSON.stringify(callbacks));
+        DataManager.set('callbacks', callbacks);
         showToast('Marcado como contactado', 'success');
         loadCallbacks();
         loadDashboardData();
@@ -468,7 +510,7 @@ function markContacted(fecha) {
 // REVIEWS
 // ========================================
 function loadReviews() {
-    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const reviews = DataManager.get('reviews', '[]');
     
     // Update stats
     const avgRating = reviews.length > 0 
@@ -542,7 +584,7 @@ function renderAvailabilityCalendar() {
     document.getElementById('calendarMonth').textContent = `${monthNames[month]} ${year}`;
     
     // Get availability data
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = DataManager.get('availability', '{}');
     
     // Generate calendar
     const firstDay = new Date(year, month, 1).getDay();
@@ -615,7 +657,7 @@ function selectDate(dateStr) {
 }
 
 function loadTimeSlots(dateStr) {
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = DataManager.get('availability', '{}');
     const slots = availability[dateStr] || [];
     
     const list = document.getElementById('timeSlotsList');
@@ -648,14 +690,14 @@ function addTimeSlot() {
         return;
     }
     
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = DataManager.get('availability', '{}');
     if (!availability[selectedDate]) {
         availability[selectedDate] = [];
     }
     
     if (!availability[selectedDate].includes(time)) {
         availability[selectedDate].push(time);
-        localStorage.setItem('availability', JSON.stringify(availability));
+        DataManager.set('availability', availability);
         showToast('Horario agregado', 'success');
         document.getElementById('newSlotTime').value = '';
         loadTimeSlots(selectedDate);
@@ -666,9 +708,9 @@ function addTimeSlot() {
 }
 
 function removeTimeSlot(dateStr, time) {
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = DataManager.get('availability', '{}');
     availability[dateStr] = availability[dateStr].filter(t => t !== time);
-    localStorage.setItem('availability', JSON.stringify(availability));
+    DataManager.set('availability', availability);
     showToast('Horario eliminado', 'success');
     loadTimeSlots(dateStr);
     renderAvailabilityCalendar();
@@ -679,14 +721,14 @@ function removeTimeSlot(dateStr, time) {
 // ========================================
 function exportData() {
     const data = {
-        appointments: JSON.parse(localStorage.getItem('appointments') || '[]'),
-        callbacks: JSON.parse(localStorage.getItem('callbacks') || '[]'),
-        reviews: JSON.parse(localStorage.getItem('reviews') || '[]'),
-        availability: JSON.parse(localStorage.getItem('availability') || '{}'),
+        appointments: DataManager.get('appointments', '[]'),
+        callbacks: DataManager.get('callbacks', '[]'),
+        reviews: DataManager.get('reviews', '[]'),
+        availability: DataManager.get('availability', '{}'),
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -703,9 +745,9 @@ function exportData() {
 // CONFIGURACIÓN DEL CHATBOT
 // ========================================
 function toggleAIMode() {
-    const currentMode = localStorage.getItem('forceAI') === 'true';
+    const currentMode = DataManager.get('forceAI', false);
     const newMode = !currentMode;
-    localStorage.setItem('forceAI', newMode.toString());
+    DataManager.set('forceAI', newMode);
     
     if (newMode) {
         showToast('Modo IA real ACTIVADO. El chatbot intentará usar Kimi API.', 'info');
