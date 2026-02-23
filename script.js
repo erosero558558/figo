@@ -6,7 +6,6 @@
 // ===== CONFIGURACIÓN =====
 const CONFIG = {
     apiUrl: 'proxy.php',
-    apiKey: 'sk-kimi-lMIpVZxWGocfNOqaKO68Ws54Gi2lBuiFHkyBRA7VlCDWVeW0PWUAup1fUucHjHLZ',
     phoneNumber: '+593 98 245 3672',
     whatsappLink: 'https://wa.me/593982453672'
 };
@@ -161,7 +160,6 @@ Responde profesional, amable y conciso (máx 3 líneas). Usa HTML para formato (
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                api_key: CONFIG.apiKey,
                 model: 'moonshot-v1-8k',
                 messages: messages,
                 max_tokens: 500,

@@ -22,25 +22,25 @@ server {
     server_name pielenarmonia.xyz www.pielenarmonia.xyz;
     # O si no tienes dominio aún:
     # server_name 101.47.4.223;
-    
+
     root /var/www/pielenarmonia;
     index index.html index.php;
-    
+
     # Logs
     access_log /var/log/nginx/pielenarmonia.access.log;
     error_log /var/log/nginx/pielenarmonia.error.log;
-    
+
     location / {
         try_files $uri $uri/ =404;
     }
-    
+
     # PHP (necesario para proxy.php)
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/var/run/php/php-fpm.sock; # Ajusta según tu versión PHP
         # O: fastcgi_pass 127.0.0.1:9000;
     }
-    
+
     # Seguridad
     location ~ /\.ht {
         deny all;
@@ -69,13 +69,21 @@ sudo systemctl reload nginx
 
 ## Configuración del Chatbot (IMPORTANTE)
 
-El chatbot usa la API de Kimi AI (Moonshot). La API key está en `proxy.php`:
+El chatbot usa la API de Kimi AI (Moonshot). La API key debe configurarse como variable de entorno `KIMI_API_KEY` en el servidor.
 
-```php
-$apiKey = 'sk-kimi-lMIpVZxWGocfNOqaKO68Ws54Gi2lBuiFHkyBRA7VlCDWVeW0PWUAup1fUucHjHLZ';
+**Para Nginx:**
+Agrega la siguiente línea en tu bloque `location ~ \.php$`:
+```nginx
+fastcgi_param KIMI_API_KEY "sk-kimi-lMIpVZxWGocfNOqaKO68Ws54Gi2lBuiFHkyBRA7VlCDWVeW0PWUAup1fUucHjHLZ";
 ```
 
-**Si la key no funciona** (error 401), el chatbot automáticamente usa respuestas locales.
+**Para desarrollo local (PHP Built-in Server):**
+Ejecuta el servidor así:
+```bash
+KIMI_API_KEY="sk-kimi-lMIpVZxWGocfNOqaKO68Ws54Gi2lBuiFHkyBRA7VlCDWVeW0PWUAup1fUucHjHLZ" php -S localhost:8000
+```
+
+**Si la key no funciona** (error 401/500), el chatbot automáticamente usa respuestas locales.
 
 ## Probar cURL desde el servidor
 
