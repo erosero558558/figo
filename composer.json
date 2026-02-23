@@ -1,0 +1,13 @@
+{
+    "name": "piel-en-armonia/proxy",
+    "description": "Proxy para Kimi API",
+    "require-dev": {
+        "phpunit/phpunit": "^9.5",
+        "php-mock/php-mock-phpunit": "^2.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}

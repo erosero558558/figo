@@ -1,0 +1,5 @@
+vendor/
+composer_output.log
+server.log
+.phpunit.cache/
+.phpunit.result.cache
