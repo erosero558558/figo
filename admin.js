@@ -8,6 +8,17 @@
 // ========================================
 const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
 
+// Helper to safely read from localStorage
+function getFromStorage(key, defaultValue) {
+    try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : defaultValue;
+    } catch (e) {
+        console.error('Error reading ' + key + ' from localStorage:', e);
+        return defaultValue;
+    }
+}
+
 // ========================================
 // TOAST NOTIFICATIONS
 // ========================================
@@ -154,9 +165,9 @@ function updateDate() {
 }
 
 function loadDashboardData() {
-    const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
-    const callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
-    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const appointments = getFromStorage('appointments', []);
+    const callbacks = getFromStorage('callbacks', []);
+    const reviews = getFromStorage('reviews', []);
     
     // Total appointments
     document.getElementById('totalAppointments').textContent = appointments.length;
@@ -257,7 +268,7 @@ function getPreferenceText(pref) {
 let currentAppointments = [];
 
 function loadAppointments() {
-    currentAppointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+    currentAppointments = getFromStorage('appointments', []);
     renderAppointments(currentAppointments);
 }
 
@@ -380,7 +391,7 @@ function searchAppointments() {
 function cancelAppointment(id) {
     if (!confirm('¿Estás seguro de cancelar esta cita?')) return;
     
-    let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+    let appointments = getFromStorage('appointments', []);
     const index = appointments.findIndex(a => a.id === id);
     
     if (index !== -1) {
@@ -396,7 +407,7 @@ function cancelAppointment(id) {
 // CALLBACKS
 // ========================================
 function loadCallbacks() {
-    const callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
+    const callbacks = getFromStorage('callbacks', []);
     renderCallbacks(callbacks);
 }
 
@@ -442,7 +453,7 @@ function renderCallbacks(callbacks) {
 
 function filterCallbacks() {
     const filter = document.getElementById('callbackFilter').value;
-    let callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
+    let callbacks = getFromStorage('callbacks', []);
     
     if (filter !== 'all') {
         callbacks = callbacks.filter(c => c.status === filter);
@@ -452,7 +463,7 @@ function filterCallbacks() {
 }
 
 function markContacted(fecha) {
-    let callbacks = JSON.parse(localStorage.getItem('callbacks') || '[]');
+    let callbacks = getFromStorage('callbacks', []);
     const callback = callbacks.find(c => c.fecha === fecha);
     
     if (callback) {
@@ -468,7 +479,7 @@ function markContacted(fecha) {
 // REVIEWS
 // ========================================
 function loadReviews() {
-    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const reviews = getFromStorage('reviews', []);
     
     // Update stats
     const avgRating = reviews.length > 0 
@@ -542,7 +553,7 @@ function renderAvailabilityCalendar() {
     document.getElementById('calendarMonth').textContent = `${monthNames[month]} ${year}`;
     
     // Get availability data
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = getFromStorage('availability', {});
     
     // Generate calendar
     const firstDay = new Date(year, month, 1).getDay();
@@ -615,7 +626,7 @@ function selectDate(dateStr) {
 }
 
 function loadTimeSlots(dateStr) {
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = getFromStorage('availability', {});
     const slots = availability[dateStr] || [];
     
     const list = document.getElementById('timeSlotsList');
@@ -648,7 +659,7 @@ function addTimeSlot() {
         return;
     }
     
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = getFromStorage('availability', {});
     if (!availability[selectedDate]) {
         availability[selectedDate] = [];
     }
@@ -666,7 +677,7 @@ function addTimeSlot() {
 }
 
 function removeTimeSlot(dateStr, time) {
-    const availability = JSON.parse(localStorage.getItem('availability') || '{}');
+    const availability = getFromStorage('availability', {});
     availability[dateStr] = availability[dateStr].filter(t => t !== time);
     localStorage.setItem('availability', JSON.stringify(availability));
     showToast('Horario eliminado', 'success');
@@ -679,14 +690,14 @@ function removeTimeSlot(dateStr, time) {
 // ========================================
 function exportData() {
     const data = {
-        appointments: JSON.parse(localStorage.getItem('appointments') || '[]'),
-        callbacks: JSON.parse(localStorage.getItem('callbacks') || '[]'),
-        reviews: JSON.parse(localStorage.getItem('reviews') || '[]'),
-        availability: JSON.parse(localStorage.getItem('availability') || '{}'),
+        appointments: getFromStorage('appointments', []),
+        callbacks: getFromStorage('callbacks', []),
+        reviews: getFromStorage('reviews', []),
+        availability: getFromStorage('availability', {}),
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
