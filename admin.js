@@ -467,6 +467,14 @@ function markContacted(fecha) {
 // ========================================
 // REVIEWS
 // ========================================
+function renderStars(rating) {
+    let stars = '';
+    for (let i = 0; i < 5; i++) {
+        stars += i < rating ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
+    }
+    return stars;
+}
+
 function loadReviews() {
     const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
     
@@ -509,9 +517,7 @@ function loadReviews() {
                 <div>
                     <div style="font-weight: 600;">${r.name}</div>
                     <div class="review-stars" style="color: #ffb800; font-size: 0.8rem;">
-                        ${Array(5).fill(0).map((_, i) => 
-                            `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`
-                        ).join('')}
+                        ${renderStars(r.rating)}
                     </div>
                 </div>
                 ${r.verified ? '<i class="fas fa-check-circle verified" style="color: var(--color-phone); margin-left: auto;"></i>' : ''}
@@ -686,7 +692,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
