@@ -6,7 +6,7 @@
 // ========================================
 // CONFIGURACIÓN
 // ========================================
-const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
+const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 
 // ========================================
 // TOAST NOTIFICATIONS
@@ -89,16 +89,27 @@ function logout() {
 document.addEventListener('DOMContentLoaded', function() {
     const loginForm = document.getElementById('loginForm');
     if (loginForm) {
-        loginForm.addEventListener('submit', function(e) {
+        loginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             const password = document.getElementById('adminPassword').value;
             
-            if (password === ADMIN_PASSWORD) {
-                sessionStorage.setItem('adminLoggedIn', 'true');
-                showToast('Bienvenido al panel de administración', 'success');
-                showDashboard();
-            } else {
-                showToast('Contraseña incorrecta', 'error');
+            try {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+                if (hashHex === ADMIN_PASSWORD_HASH) {
+                    sessionStorage.setItem('adminLoggedIn', 'true');
+                    showToast('Bienvenido al panel de administración', 'success');
+                    showDashboard();
+                } else {
+                    showToast('Contraseña incorrecta', 'error');
+                }
+            } catch (err) {
+                console.error('Error al procesar el login:', err);
+                showToast('Error de autenticación', 'error');
             }
         });
     }
@@ -686,7 +697,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -719,5 +730,4 @@ function toggleAIMode() {
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🔧 Panel de Administración - Piel en Armonía');
-    console.log('📊 Contraseña: admin123');
 });
