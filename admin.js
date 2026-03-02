@@ -163,7 +163,19 @@ function loadDashboardData() {
     
     // Today's appointments
     const today = new Date().toISOString().split('T')[0];
-    const todayAppointments = appointments.filter(a => a.date === today && a.status !== 'cancelled');
+
+    const todayAppointments = [];
+    let confirmedCount = 0;
+
+    appointments.forEach(a => {
+        if (a.date === today && a.status !== 'cancelled') {
+            todayAppointments.push(a);
+        }
+        if (a.status === 'confirmed') {
+            confirmedCount++;
+        }
+    });
+
     document.getElementById('todayAppointments').textContent = todayAppointments.length;
     
     // Pending callbacks
@@ -178,7 +190,7 @@ function loadDashboardData() {
     document.getElementById('avgRating').textContent = avgRating;
     
     // Update badges
-    document.getElementById('appointmentsBadge').textContent = appointments.filter(a => a.status === 'confirmed').length;
+    document.getElementById('appointmentsBadge').textContent = confirmedCount;
     document.getElementById('callbacksBadge').textContent = pendingCallbacks.length;
     document.getElementById('reviewsBadge').textContent = reviews.length;
     
@@ -686,7 +698,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
