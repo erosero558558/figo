@@ -12,8 +12,28 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Configuración de CORS - Permitir acceso desde cualquier origen (en producción, especifica tu dominio)
-header('Access-Control-Allow-Origin: *');
+// Configuración de CORS - Lista de orígenes permitidos
+$allowed_origins = [
+    'https://pielenarmonia.xyz',
+    'https://www.pielenarmonia.xyz',
+    'http://pielenarmonia.xyz',
+    'http://www.pielenarmonia.xyz',
+    'http://localhost',
+    'http://localhost:8000',
+    'http://127.0.0.1',
+    'http://127.0.0.1:8000'
+];
+
+$origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+
+if (in_array($origin, $allowed_origins)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+} else {
+    // Si no está en la lista o no hay Origin, por seguridad no enviamos CORS
+    // o enviamos el dominio principal.
+    header('Access-Control-Allow-Origin: https://pielenarmonia.xyz');
+}
+
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
