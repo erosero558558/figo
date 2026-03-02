@@ -7,6 +7,7 @@
 // CONFIGURACIÓN
 // ========================================
 const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
+const nonDigits = /\D/g; // Performance optimization for replacing non-digits
 
 // ========================================
 // TOAST NOTIFICATIONS
@@ -200,7 +201,7 @@ function loadDashboardData() {
                     <a href="tel:${a.phone}" class="btn-icon" title="Llamar">
                         <i class="fas fa-phone"></i>
                     </a>
-                    <a href="https://wa.me/${a.phone.replace(/\D/g, '')}" target="_blank" class="btn-icon" title="WhatsApp">
+                    <a href="https://wa.me/${a.phone.replace(nonDigits, '')}" target="_blank" class="btn-icon" title="WhatsApp">
                         <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
@@ -294,7 +295,7 @@ function renderAppointments(appointments) {
                     <a href="tel:${a.phone}" class="btn-icon" title="Llamar">
                         <i class="fas fa-phone"></i>
                     </a>
-                    <a href="https://wa.me/${a.phone.replace(/\D/g, '')}" target="_blank" class="btn-icon" title="WhatsApp">
+                    <a href="https://wa.me/${a.phone.replace(nonDigits, '')}" target="_blank" class="btn-icon" title="WhatsApp">
                         <i class="fab fa-whatsapp"></i>
                     </a>
                     <button class="btn-icon danger" onclick="cancelAppointment(${a.id})" title="Cancelar">
