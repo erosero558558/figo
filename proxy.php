@@ -8,9 +8,10 @@
  * Coloca este archivo en tu servidor web (requiere PHP 7.4+)
  */
 
-// Habilitar reporte de errores para debug (quitar en producción)
+// Configurar reporte de errores para producción: loguear pero no mostrar
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 // Configuración de CORS - Permitir acceso desde cualquier origen (en producción, especifica tu dominio)
 header('Access-Control-Allow-Origin: *');
