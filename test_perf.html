@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Perf Test</title>
+</head>
+<body>
+<div id="out"></div>
+<script>
+const iterations = 10000;
+const ratings = [1, 2, 3, 4, 5];
+let reviews = [];
+for (let i = 0; i < iterations; i++) {
+  reviews.push({ rating: ratings[i % 5] });
+}
+
+function testOriginal() {
+  const start = performance.now();
+  let html = '';
+  for (let i = 0; i < iterations; i++) {
+    const r = reviews[i];
+    html += Array(5).fill(0).map((_, i) =>
+        `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`
+    ).join('');
+  }
+  const end = performance.now();
+  return end - start;
+}
+
+function testOptimized() {
+  const start = performance.now();
+  let html = '';
+  for (let i = 0; i < iterations; i++) {
+    const r = reviews[i];
+    let stars = '';
+    for (let j = 0; j < 5; j++) {
+      stars += `<i class="${j < r.rating ? 'fas' : 'far'} fa-star"></i>`;
+    }
+    html += stars;
+  }
+  const end = performance.now();
+  return end - start;
+}
+
+const origTime = testOriginal();
+const optTime = testOptimized();
+
+document.getElementById('out').innerText = `Original: ${origTime.toFixed(2)}ms\nOptimized: ${optTime.toFixed(2)}ms`;
+console.log(`Original: ${origTime.toFixed(2)}ms\nOptimized: ${optTime.toFixed(2)}ms`);
+</script>
+</body>
+</html>
