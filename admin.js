@@ -326,7 +326,11 @@ function getStatusText(status) {
 }
 
 function formatDate(dateStr) {
+    if (!dateStr) return 'Fecha inválida';
+
     const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return 'Fecha inválida';
+
     return date.toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -686,7 +690,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
