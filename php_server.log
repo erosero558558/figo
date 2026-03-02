@@ -1,0 +1,67 @@
+[Mon Mar  2 04:33:41 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Mon Mar  2 04:34:04 2026] [::1]:43768 Accepted
+[Mon Mar  2 04:34:04 2026] [::1]:43768 [200]: GET /index.html
+[Mon Mar  2 04:34:04 2026] [::1]:43768 Closing
+[Mon Mar  2 04:34:04 2026] [::1]:43772 Accepted
+[Mon Mar  2 04:34:04 2026] [::1]:43774 Accepted
+[Mon Mar  2 04:34:04 2026] [::1]:43772 [200]: GET /styles.css
+[Mon Mar  2 04:34:04 2026] [::1]:43772 Closing
+[Mon Mar  2 04:34:04 2026] [::1]:43774 [404]: GET /script-simple.js - No such file or directory
+[Mon Mar  2 04:34:04 2026] [::1]:43774 Closing
+[Mon Mar  2 04:35:10 2026] [::1]:36678 Accepted
+[Mon Mar  2 04:35:10 2026] [::1]:36678 [200]: GET /index.html
+[Mon Mar  2 04:35:10 2026] [::1]:36678 Closing
+[Mon Mar  2 04:35:10 2026] [::1]:36684 Accepted
+[Mon Mar  2 04:35:10 2026] [::1]:36684 [200]: GET /styles.css
+[Mon Mar  2 04:35:10 2026] [::1]:36684 Closing
+[Mon Mar  2 04:35:10 2026] [::1]:36688 Accepted
+[Mon Mar  2 04:35:10 2026] [::1]:36688 [404]: GET /script-simple.js - No such file or directory
+[Mon Mar  2 04:35:10 2026] [::1]:36688 Closing
+[Mon Mar  2 04:35:35 2026] [::1]:37890 Accepted
+[Mon Mar  2 04:35:35 2026] [::1]:37890 [200]: GET /index.html
+[Mon Mar  2 04:35:35 2026] [::1]:37890 Closing
+[Mon Mar  2 04:35:35 2026] [::1]:37902 Accepted
+[Mon Mar  2 04:35:35 2026] [::1]:37904 Accepted
+[Mon Mar  2 04:35:35 2026] [::1]:37902 [200]: GET /styles.css
+[Mon Mar  2 04:35:35 2026] [::1]:37902 Closing
+[Mon Mar  2 04:35:35 2026] [::1]:37904 [404]: GET /script-simple.js - No such file or directory
+[Mon Mar  2 04:35:35 2026] [::1]:37904 Closing
+[Mon Mar  2 04:36:27 2026] [::1]:55106 Accepted
+[Mon Mar  2 04:36:27 2026] [::1]:55106 [200]: GET /index.html
+[Mon Mar  2 04:36:27 2026] [::1]:55106 Closing
+[Mon Mar  2 04:36:27 2026] [::1]:55108 Accepted
+[Mon Mar  2 04:36:27 2026] [::1]:55108 [200]: GET /styles.css
+[Mon Mar  2 04:36:27 2026] [::1]:55108 Closing
+[Mon Mar  2 04:36:27 2026] [::1]:55110 Accepted
+[Mon Mar  2 04:36:27 2026] [::1]:55110 [404]: GET /script-simple.js - No such file or directory
+[Mon Mar  2 04:36:27 2026] [::1]:55110 Closing
+[Mon Mar  2 04:37:11 2026] [::1]:35342 Accepted
+[Mon Mar  2 04:37:11 2026] [::1]:35342 [200]: GET /index.html
+[Mon Mar  2 04:37:11 2026] [::1]:35342 Closing
+[Mon Mar  2 04:37:11 2026] [::1]:35346 Accepted
+[Mon Mar  2 04:37:11 2026] [::1]:35346 [200]: GET /styles.css
+[Mon Mar  2 04:37:11 2026] [::1]:35346 Closing
+[Mon Mar  2 04:37:11 2026] [::1]:35362 Accepted
+[Mon Mar  2 04:37:11 2026] [::1]:35362 [404]: GET /script-simple.js - No such file or directory
+[Mon Mar  2 04:37:11 2026] [::1]:35362 Closing
+[Mon Mar  2 04:37:35 2026] [::1]:59540 Accepted
+[Mon Mar  2 04:37:35 2026] [::1]:59540 [200]: GET /index.html
+[Mon Mar  2 04:37:35 2026] [::1]:59540 Closing
+[Mon Mar  2 04:37:35 2026] [::1]:59544 Accepted
+[Mon Mar  2 04:37:35 2026] [::1]:59548 Accepted
+[Mon Mar  2 04:37:35 2026] [::1]:59544 [200]: GET /styles.css
+[Mon Mar  2 04:37:35 2026] [::1]:59544 Closing
+[Mon Mar  2 04:37:35 2026] [::1]:59548 [404]: GET /script-simple.js - No such file or directory
+[Mon Mar  2 04:37:35 2026] [::1]:59548 Closing
+[Mon Mar  2 04:38:29 2026] [::1]:42514 Accepted
+[Mon Mar  2 04:38:29 2026] [::1]:42514 [200]: GET /index.html
+[Mon Mar  2 04:38:29 2026] [::1]:42514 Closing
+[Mon Mar  2 04:38:29 2026] [::1]:42518 Accepted
+[Mon Mar  2 04:38:29 2026] [::1]:42518 [200]: GET /styles.css
+[Mon Mar  2 04:38:29 2026] [::1]:42518 Closing
+[Mon Mar  2 04:38:29 2026] [::1]:42526 Accepted
+[Mon Mar  2 04:38:29 2026] [::1]:42526 [200]: GET /script.js
+[Mon Mar  2 04:38:29 2026] [::1]:42526 Closing
+[Mon Mar  2 04:38:30 2026] [::1]:42540 Accepted
+[Mon Mar  2 04:38:32 2026] [::1]:42540 [401]: POST /proxy.php
+[Mon Mar  2 04:38:32 2026] [::1]:42540 Closing
