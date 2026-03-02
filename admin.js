@@ -6,7 +6,7 @@
 // ========================================
 // CONFIGURACIÓN
 // ========================================
-const ADMIN_PASSWORD = 'admin123'; // En producción, usar hash
+const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'; // SHA-256 de la contraseña
 
 // ========================================
 // TOAST NOTIFICATIONS
@@ -56,6 +56,20 @@ function showToast(message, type = 'info', title = '') {
 // ========================================
 // AUTHENTICATION
 // ========================================
+
+/**
+ * Hash a password using SHA-256
+ * @param {string} password
+ * @returns {Promise<string>}
+ */
+async function hashPassword(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 function checkAuth() {
     const isLoggedIn = sessionStorage.getItem('adminLoggedIn');
     if (isLoggedIn === 'true') {
@@ -89,11 +103,13 @@ function logout() {
 document.addEventListener('DOMContentLoaded', function() {
     const loginForm = document.getElementById('loginForm');
     if (loginForm) {
-        loginForm.addEventListener('submit', function(e) {
+        loginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             const password = document.getElementById('adminPassword').value;
             
-            if (password === ADMIN_PASSWORD) {
+            const hashedPassword = await hashPassword(password);
+
+            if (hashedPassword === ADMIN_PASSWORD_HASH) {
                 sessionStorage.setItem('adminLoggedIn', 'true');
                 showToast('Bienvenido al panel de administración', 'success');
                 showDashboard();
@@ -686,7 +702,7 @@ function exportData() {
         exportDate: new Date().toISOString()
     };
     
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
