@@ -1,0 +1,24 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "Repositorio de la pagina web",
+  "main": "admin.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erosero558558/figo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/erosero558558/figo/issues"
+  },
+  "homepage": "https://github.com/erosero558558/figo#readme",
+  "devDependencies": {
+    "jsdom": "^28.1.0"
+  }
+}
